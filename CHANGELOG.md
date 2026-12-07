@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.6](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.5...auto-approve-action@v1.3.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* **dependabot:** bump actions/create-github-app-token ([220826b](https://github.com/lekman/auto-approve-action/commit/220826b57b9ef92fec3873ab869af90b04a1f838))
+* **dependabot:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the all-actions group ([e3454f6](https://github.com/lekman/auto-approve-action/commit/e3454f63129d665694fb35e11c3dc4a115f9cd43))
+
 ## [1.3.5](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.4...auto-approve-action@v1.3.5) (2026-10-19)
 
 
