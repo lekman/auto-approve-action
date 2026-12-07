@@ -58,7 +58,7 @@ The default `GITHUB_TOKEN` in GitHub Actions has limitations when it comes to ap
 1. **APP_ID**
    - Click **New repository secret**
    - Name: `APP_ID`
-   - Value: Your App ID (e.g., `123456`)
+   - Value: Your app's Client ID (e.g., `Iv23liAbCdEfGhIjKlMn`), from the app's settings page. The workflows pass it to the `client-id` input. The secret keeps the name `APP_ID`.
 
 2. **APP_PRIVATE_KEY**
    - Click **New repository secret**
@@ -71,9 +71,10 @@ Push a commit or create a PR to trigger the CI workflow. The Setup job should no
 
 ## Troubleshooting
 
-### "Input required and not supplied: app-id"
+### "The 'client-id' input must be set to a non-empty string"
 - Make sure `APP_ID` is set as a repository secret
 - Both `APP_ID` and `APP_PRIVATE_KEY` should be repository secrets
+- A pull request from Dependabot reads the Dependabot secrets, so set both there as well
 - Secrets are accessed with `secrets.APP_ID` and `secrets.APP_PRIVATE_KEY`
 
 ### "Not Found - get-a-user-installation-for-the-authenticated-app"
