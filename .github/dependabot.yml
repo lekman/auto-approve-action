@@ -3,7 +3,9 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "cron"
+      cronjob: "15 23 */3 * *"
+      timezone: "Europe/London"
     commit-message:
       prefix: "fix(dependabot)"
 
