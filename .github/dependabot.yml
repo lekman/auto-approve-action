@@ -4,7 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "cron"
-      cronjob: "0 6 */3 * *"
+      cronjob: "15 23 */3 * *"
+      timezone: "Europe/London"
     commit-message:
       prefix: "fix(dependabot)"
 
