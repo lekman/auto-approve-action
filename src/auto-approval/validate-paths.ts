@@ -1,39 +1,49 @@
 import type { CheckResult } from "./types.js";
 
+// Glob tokens and regex metacharacters. The glob tokens are listed longest
+// first, so a double star with a slash on both sides wins over the shorter
+// tokens that start at the same position.
+const GLOB_TOKEN = /\/\*\*\/|\/\*\*|\*\*\/|\*\*|\*|[\\^$.+?()[\]{}|]/g;
+
 /**
- * Convert a glob pattern to a regular expression string.
+ * Convert a glob pattern to a regular expression.
  *
  * Rules:
+ * - A double star between two slashes matches zero or more whole path
+ *   segments, so `a/` + `**` + `/b` matches both `a/b` and `a/x/y/b`
  * - `**` matches anything including path separators
  * - `*` matches any characters except `/`
- * - `.` and `+` are escaped as literals
+ * - Every other character matches only itself. Regex metacharacters,
+ *   including the backslash, are escaped, so a pattern can never widen its
+ *   own match with regex syntax such as `|` or `[...]`.
+ *
+ * The pattern is converted in one pass. Text produced for one token is never
+ * scanned again, so it cannot be mistaken for another token.
  */
 function globToRegex(pattern: string): RegExp {
 	if (pattern === "**/*") {
-		return /^.*$/;
+		return /^.*$/s;
 	}
 
-	// Escape regex-special chars (except * which is handled below)
-	let re = pattern
-		.replace(/\./g, "\\.")
-		.replace(/\+/g, "\\+")
-		.replace(/\?/g, "\\?");
+	const source = pattern.replace(GLOB_TOKEN, (token) => {
+		switch (token) {
+			case "/**/":
+				return "/(.*/)?";
+			case "/**":
+				return "/.*";
+			case "**/":
+				return ".*/";
+			case "**":
+				return ".*";
+			case "*":
+				return "[^/]*";
+			default:
+				return `\\${token}`;
+		}
+	});
 
-	// Handle ** in various positions using a placeholder
-	// /**/ in the middle — matches zero or more path segments
-	re = re.replace(/\/\*\*\//g, "/(STARSTAR/)?");
-	// /** at the end
-	re = re.replace(/\/\*\*/g, "/STARSTAR");
-	// **/ at the beginning
-	re = re.replace(/\*\*\//g, "STARSTAR/");
-	// standalone **
-	re = re.replace(/\*\*/g, "STARSTAR");
-	// single * — any chars except /
-	re = re.replace(/\*/g, "[^/]*");
-	// expand STARSTAR placeholder
-	re = re.replace(/STARSTAR/g, ".*");
-
-	return new RegExp(`^${re}$`);
+	// The `s` flag lets `.*` match a line break, which Git allows in a file name.
+	return new RegExp(`^${source}$`, "s");
 }
 
 /**
