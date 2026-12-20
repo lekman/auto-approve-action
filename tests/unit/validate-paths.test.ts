@@ -109,6 +109,133 @@ describe("matchesPattern", () => {
 		// Assert
 		expect(result).toBe(true);
 	});
+
+	it("double wildcard between slashes matches zero or more path segments", () => {
+		// Arrange
+		const pattern = "src/**/index.ts";
+
+		// Act
+		const direct = matchesPattern("src/index.ts", pattern);
+		const nested = matchesPattern("src/a/b/index.ts", pattern);
+		const other = matchesPattern("src/a/other.ts", pattern);
+
+		// Assert
+		expect(direct).toBe(true);
+		expect(nested).toBe(true);
+		expect(other).toBe(false);
+	});
+
+	it("standalone double wildcard matches across directory boundaries", () => {
+		// Arrange
+		const file = "src/utils/helpers.ts";
+
+		// Act
+		const bare = matchesPattern(file, "**");
+		const prefixed = matchesPattern(file, "src**");
+		const otherPrefix = matchesPattern(file, "docs**");
+
+		// Assert
+		expect(bare).toBe(true);
+		expect(prefixed).toBe(true);
+		expect(otherPrefix).toBe(false);
+	});
+
+	it("double wildcard matches a file name that contains a line break", () => {
+		// Arrange — Git allows a line break in a file name
+		const file = "secrets/a\nb.pem";
+		const pattern = "secrets/**";
+
+		// Act
+		const result = matchesPattern(file, pattern);
+
+		// Assert
+		expect(result).toBe(true);
+	});
+});
+
+describe("matchesPattern treats regex syntax as literal text", () => {
+	const literalCases: Array<{ pattern: string; matches: string; rejects: string }> = [
+		{ pattern: "docs/x|.*", matches: "docs/x|.*", rejects: "secrets/key.pem" },
+		{ pattern: "src/(a|b).ts", matches: "src/(a|b).ts", rejects: "src/a.ts" },
+		{ pattern: "a[1].md", matches: "a[1].md", rejects: "a1.md" },
+		{ pattern: "a{2}.md", matches: "a{2}.md", rejects: "aa.md" },
+		{ pattern: "src\\d.ts", matches: "src\\d.ts", rejects: "src1.ts" },
+		{ pattern: "a.b", matches: "a.b", rejects: "axb" },
+		{ pattern: "a+.md", matches: "a+.md", rejects: "aa.md" },
+		{ pattern: "ab?.md", matches: "ab?.md", rejects: "a.md" },
+		{ pattern: "a^b$c", matches: "a^b$c", rejects: "abc" },
+	];
+
+	for (const { pattern, matches, rejects } of literalCases) {
+		it(`'${pattern}' matches only itself`, () => {
+			// Act
+			const same = matchesPattern(matches, pattern);
+			const different = matchesPattern(rejects, pattern);
+
+			// Assert
+			expect(same).toBe(true);
+			expect(different).toBe(false);
+		});
+	}
+
+	// A file equal to its pattern returns before the pattern is compiled, so
+	// these cases add a wildcard to make every match go through the regex.
+	const metacharacters = ["\\", "^", "$", ".", "+", "?", "(", ")", "[", "]", "{", "}", "|"];
+
+	for (const char of metacharacters) {
+		it(`'${char}' next to a wildcard matches only the same character`, () => {
+			// Arrange
+			const pattern = `dir/a${char}b*.md`;
+
+			// Act
+			const withChar = matchesPattern(`dir/a${char}bnote.md`, pattern);
+			const withoutChar = matchesPattern("dir/abnote.md", pattern);
+			const otherChar = matchesPattern("dir/a_bnote.md", pattern);
+
+			// Assert
+			expect(withChar).toBe(true);
+			expect(withoutChar).toBe(false);
+			expect(otherChar).toBe(false);
+		});
+	}
+
+	it("keeps wildcards working next to escaped characters", () => {
+		// Arrange
+		const pattern = "pkg/[app]/*.(test).ts";
+
+		// Act
+		const literal = matchesPattern("pkg/[app]/foo.(test).ts", pattern);
+		const regexReading = matchesPattern("pkg/a/foo.test.ts", pattern);
+
+		// Assert
+		expect(literal).toBe(true);
+		expect(regexReading).toBe(false);
+	});
+
+	it("does not throw on unbalanced brackets", () => {
+		// Arrange
+		const patterns = ["docs/(unclosed/*", "docs/[unclosed/*", "docs/*\\"];
+
+		// Act
+		const run = () => patterns.map((pattern) => matchesPattern("docs/readme.md", pattern));
+
+		// Assert
+		expect(run).not.toThrow();
+		expect(run()).toEqual([false, false, false]);
+	});
+
+	it("does not treat the text 'STARSTAR' as a wildcard", () => {
+		// Arrange
+		const pattern = "docs/STARSTAR.md";
+
+		// Act
+		const literal = matchesPattern("docs/STARSTAR.md", pattern);
+		const nested = matchesPattern("docs/anything/secret.md", pattern);
+
+		// Assert
+		expect(literal).toBe(true);
+		expect(nested).toBe(false);
+	});
 });
 
 describe("validatePaths", () => {
