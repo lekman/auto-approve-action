@@ -178,6 +178,27 @@ describe("matchesPattern treats regex syntax as literal text", () => {
 		});
 	}
 
+	// A file equal to its pattern returns before the pattern is compiled, so
+	// these cases add a wildcard to make every match go through the regex.
+	const metacharacters = ["\\", "^", "$", ".", "+", "?", "(", ")", "[", "]", "{", "}", "|"];
+
+	for (const char of metacharacters) {
+		it(`'${char}' next to a wildcard matches only the same character`, () => {
+			// Arrange
+			const pattern = `dir/a${char}b*.md`;
+
+			// Act
+			const withChar = matchesPattern(`dir/a${char}bnote.md`, pattern);
+			const withoutChar = matchesPattern("dir/abnote.md", pattern);
+			const otherChar = matchesPattern("dir/a_bnote.md", pattern);
+
+			// Assert
+			expect(withChar).toBe(true);
+			expect(withoutChar).toBe(false);
+			expect(otherChar).toBe(false);
+		});
+	}
+
 	it("keeps wildcards working next to escaped characters", () => {
 		// Arrange
 		const pattern = "pkg/[app]/*.(test).ts";
