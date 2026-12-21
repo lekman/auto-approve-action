@@ -44,7 +44,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: "Release Please"
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v4
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v4
         if: github.ref == 'refs/heads/main'
         id: release
         with:
