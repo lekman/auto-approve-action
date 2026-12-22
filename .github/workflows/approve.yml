@@ -21,11 +21,21 @@ jobs:
       # release pull request was approved for weeks, with nothing to show it.
       # This job only runs on release-please branches, so failing loudly here
       # blocks nothing else.
+      # The release app opens release pull requests, and the ruleset needs no
+      # approval, so its own token is enough: the action enables auto-merge
+      # and leaves out the approval GitHub refuses for one's own pull request.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Auto Approve PR
         id: auto-approve
         uses: ./
         with:
-          github-token: ${{ secrets.CODE_OWNER_TOKEN }}
+          github-token: ${{ steps.app-token.outputs.token }}
           allowed-authors: "app/lekman-release-please-bot"
           required-labels: "autorelease: pending"
           label-match-mode: "all"

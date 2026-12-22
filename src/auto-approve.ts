@@ -6,6 +6,7 @@ import {
 	validatePaths,
 	validateSize,
 	buildSummary,
+	isOwnPullRequest,
 } from "./auto-approval/index.js";
 import type { ActionConfig, CheckResult, PrData, ValidationResult } from "./auto-approval/index.js";
 import { GithubSystem } from "./github/index.js";
@@ -159,10 +160,23 @@ async function runWorkflow(): Promise<void> {
 			reApproval: isReapproval,
 			silent: false,
 		});
-		await GithubSystem.approvePr(config.prNumber, config.repository, reviewBody);
-		process.stdout.write(
-			`PR #${config.prNumber} approved${isReapproval ? " (re-approval)" : ""}.\n`,
-		);
+		if (isOwnPullRequest(pr.authorLogin, await GithubSystem.getCurrentUser())) {
+			// GitHub refuses an approval of one's own pull request. Auto-merge is the
+			// part that matters then, so its failure is fatal here.
+			if (!autoMergeEnabled) {
+				throw new Error(
+					`PR #${config.prNumber} was opened by this token's own identity, which cannot approve it, and auto-merge could not be enabled.`,
+				);
+			}
+			process.stdout.write(
+				`PR #${config.prNumber} was opened by this token's own identity, which GitHub does not let approve it. Auto-merge is enabled; no approval was given.\n`,
+			);
+		} else {
+			await GithubSystem.approvePr(config.prNumber, config.repository, reviewBody);
+			process.stdout.write(
+				`PR #${config.prNumber} approved${isReapproval ? " (re-approval)" : ""}.\n`,
+			);
+		}
 
 		// Retry auto-merge after re-approval when the first attempt failed
 		if (isReapproval && !autoMergeEnabled) {

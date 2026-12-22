@@ -218,6 +218,20 @@ If auto-merge was disabled due to new commits:
 
 This ensures continuous automation even when PRs are updated with new commits or force-pushed.
 
+### When the Token Is the Author
+
+GitHub does not let anyone approve their own pull request. When the token's
+identity opened the pull request, for example a release app that opens release
+pull requests and also runs this action, the action turns on auto-merge and
+gives **no approval**. The pull request then merges as soon as the branch rules
+allow it, without any review.
+
+This is safe only where the branch rules need no approval for that pull
+request, and the other checks (allowed authors, labels, path filters, size
+limits) still decide whether auto-merge is turned on. If your branch rules
+require an approval, the pull request waits for a person. If auto-merge cannot
+be turned on, the run fails.
+
 ## Security Considerations
 
 ### Token Security
