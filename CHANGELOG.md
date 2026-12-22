@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.6](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.5...auto-approve-action@v1.3.6) (2026-12-21)
+
+
+### Bug Fixes
+
+* **dependabot:** bump actions/create-github-app-token ([220826b](https://github.com/lekman/auto-approve-action/commit/220826b57b9ef92fec3873ab869af90b04a1f838))
+* **dependabot:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the all-actions group ([e3454f6](https://github.com/lekman/auto-approve-action/commit/e3454f63129d665694fb35e11c3dc4a115f9cd43))
+* **dependabot:** bump googleapis/release-please-action ([ce1b875](https://github.com/lekman/auto-approve-action/commit/ce1b87576213b20d3886d3cde5a4306ef73d6cfe))
+* **dependabot:** bump googleapis/release-please-action ([2948c0f](https://github.com/lekman/auto-approve-action/commit/2948c0f3bfaa0d15a6bcab33dae59100ccdfefb6))
+* **dependabot:** bump googleapis/release-please-action from 5.0.2 to 5.0.3 in the all-actions group ([80ff677](https://github.com/lekman/auto-approve-action/commit/80ff677818a65b1a9141762c536969bc5170e9c3))
+* **paths:** escape every regex metacharacter in path filters ([48d9f10](https://github.com/lekman/auto-approve-action/commit/48d9f1002e1a61219c38906c30e5b262b7d94c29))
+* **paths:** escape every regex metacharacter in path filters ([8255fc5](https://github.com/lekman/auto-approve-action/commit/8255fc5acecd20680303a766e70b484a71ce61ee))
+
 ## [1.3.5](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.4...auto-approve-action@v1.3.5) (2026-10-19)
 
 
