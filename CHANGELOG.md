@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.6...auto-approve-action@v1.4.0) (2026-12-22)
+
+
+### Features
+
+* auto-merge without approval when the token opened the pull request ([937ff40](https://github.com/lekman/auto-approve-action/commit/937ff405a6a7e0cb76078778c97458effa99c632))
+* auto-merge without approval when the token opened the pull request ([91e9880](https://github.com/lekman/auto-approve-action/commit/91e98804e198faf956c6780f2e5d22c712cf456d))
+
 ## [1.3.6](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.5...auto-approve-action@v1.3.6) (2026-12-21)
 
 
