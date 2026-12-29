@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.4.0...auto-approve-action@v1.4.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **dependabot:** bump the all-actions group with 2 updates ([b736b56](https://github.com/lekman/auto-approve-action/commit/b736b56830d9dd0215a1e52b9aacc0a6f80c3da1))
+* **dependabot:** bump the all-actions group with 2 updates ([53a1f99](https://github.com/lekman/auto-approve-action/commit/53a1f9940783c0e5017d403c5ea7a0602090ea0e))
+
 ## [1.4.0](https://github.com/lekman/auto-approve-action/compare/auto-approve-action@v1.3.6...auto-approve-action@v1.4.0) (2026-12-22)
 
 
